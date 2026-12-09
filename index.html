@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ноты</title>
+<meta name="description" content="Сборник нот: смотреть, слушать, скачивать.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: тихий, бережный — как пюпитр в пустом зале.
+IDEA: нотная тетрадь: линейки нотного стана как фон шапки, пьесы — как оглавление.
+PICTURE: сам лист нот крупно, плеер прямо над ним.
+COLOUR and TYPE: белая бумага, чёрные чернила, одна алая отметка; Literata + Inter.
+LAYOUT: одна колонка до 920px, список как оглавление с номерами страниц справа.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--paper:light-dark(#fff,#1b1b1b);--ink:light-dark(#141414,#ececec);--mute:light-dark(#666,#a3a3a3);--line:light-dark(#e3e3e3,#2e2e2e);--acc:light-dark(#c4122f,#ff5a6e);--soft:light-dark(#f6f6f4,#202020)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Literata,Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+button,input,textarea{font:inherit}
+.wrap{max-width:920px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line);background:
+ repeating-linear-gradient(to bottom,transparent 0 13px,var(--line) 13px 14px) 0 22px/100% 70px no-repeat}
+header .wrap{display:flex;align-items:end;gap:16px;flex-wrap:wrap;padding-block:34px 22px}
+header h1{font-size:clamp(36px,6vw,52px);background:var(--bg);padding-right:12px;cursor:pointer}
+header .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--acc);border-color:var(--acc)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.row:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.search{width:100%;margin:22px 0 6px;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:16px}
+ol.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none;border-radius:6px}
+.row:hover .t{color:var(--acc)}
+.row .n{font-family:Literata,serif;color:var(--mute);width:2.2em;text-align:right}
+.row .t{font-family:Literata,serif;font-size:21px;font-weight:500;display:block}
+.row .c{color:var(--mute);font-size:15px}
+.tags{display:flex;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.tags span{border:1px solid var(--line);border-radius:99px;padding:1px 9px}
+.empty{padding:60px 0;color:var(--mute);text-align:center}
+.detail{padding:28px 0 60px}
+.back{color:var(--mute);text-decoration:none;font-size:15px}
+.detail h2{font-size:clamp(30px,5vw,44px);margin:14px 0 6px}
+.detail .c{color:var(--mute);font-size:18px}
+.note{white-space:pre-wrap;margin:14px 0 0;max-width:68ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+audio{width:100%;margin-top:18px}
+.sheet{background:var(--soft);border-radius:12px;padding:clamp(8px,2vw,20px);display:grid;gap:14px;margin-top:8px}
+.sheet canvas{width:100%;height:auto;background:#fff;box-shadow:0 1px 3px #0002;border-radius:2px;display:block}
+.sheet iframe{width:100%;height:80vh;border:0;background:#fff}
+.msg{color:var(--mute);padding:30px;text-align:center}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{padding-block:22px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:10px 0}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0007}
+dialog form{padding:24px;display:grid;gap:14px}
+dialog h2{font-size:28px}
+label{display:grid;gap:5px;font-weight:500;font-size:15px}
+label small{font-weight:400;color:var(--mute)}
+input[type=text],input[type=url],input[type=password],textarea{min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+textarea{min-height:80px;resize:vertical}
+input[type=file]{font-size:15px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.status{font-size:14px;color:var(--mute);min-height:1.4em}
+.status.err{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.row .n{display:none}.row .t{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 id="home" title="К списку">Ноты</h1>
+  <span class="sp"></span>
+  <button class="btn" id="addBtn" hidden>+ Добавить ноты</button>
+</div></header>
+
+<main class="wrap" id="main"><p class="msg">Загружаю список…</p></main>
+
+<footer><div class="wrap">
+  <span id="count"></span>
+  <span><span id="who"></span> <button class="link" id="storeBtn" hidden>Подключить хранилище для аудио</button> <button class="link" id="keyBtn" hidden>Ключ для другого устройства</button> <button class="link" id="authBtn">Я автор</button></span>
+</div></footer>
+
+<dialog id="dlgAuth"><form method="dialog" id="fAuth">
+  <h2>Вход для автора</h2>
+  <p style="margin:0;color:var(--mute);font-size:15px">Вставьте ключ автора, который вам передали. Он хранится только в этом браузере.</p>
+  <label>Ключ<input type="password" id="tok" autocomplete="off" required></label>
+  <div class="status" id="authSt"></div>
+  <div class="acts"><button class="btn ghost" value="cancel" formnovalidate>Отмена</button><button class="btn" id="authOk">Войти</button></div>
+</form></dialog>
+
+<dialog id="dlgEdit"><form method="dialog" id="fEdit">
+  <h2 id="editH">Новые ноты</h2>
+  <label>Название<input type="text" id="eTitle" required maxlength="200"></label>
+  <label>Композитор / исполнитель <small>необязательно</small><input type="text" id="eComp" maxlength="200"></label>
+  <label>Ноты, PDF <small id="pdfHint">обязательно</small><input type="file" id="ePdf" accept="application/pdf,.pdf"></label>
+  <label>Аудио <small id="audHint">mp3, wav, ogg, m4a, flac — необязательно, размер любой</small><input type="file" id="eAud" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac"></label>
+  <label>Ссылка на музыку <small>Dropbox, YouTube, Яндекс Диск — необязательно</small><input type="url" id="eLink" placeholder="https://"></label>
+  <label>Заметка <small>необязательно</small><textarea id="eNote" maxlength="2000"></textarea></label>
+  <div class="status" id="editSt"></div>
+  <div class="acts"><button class="btn ghost" value="cancel" formnovalidate id="editCancel">Отмена</button><button class="btn" id="editOk">Сохранить</button></div>
+</form></dialog>
+
+<dialog id="dlgDel"><form method="dialog">
+  <h2>Удалить ноты?</h2>
+  <p id="delTxt" style="margin:0"></p>
+  <div class="status" id="delSt"></div>
+  <div class="acts"><button class="btn ghost" value="cancel">Отмена</button><button class="btn danger" id="delOk" value="ok">Удалить</button></div>
+</form></dialog>
+
+<dialog id="dlgKey"><form method="dialog">
+  <h2>Ключ автора</h2>
+  <p style="margin:0;color:var(--mute);font-size:15px">Передайте его автору (лучше в личном сообщении). Автор нажимает внизу сайта «Я автор» и вставляет ключ. С ним можно добавлять и удалять ноты, поэтому никому больше его не давайте.</p>
+  <textarea id="keyTxt" readonly rows="4" style="font-size:13px"></textarea>
+  <div class="status" id="keySt"></div>
+  <div class="acts"><button class="btn ghost" value="cancel">Закрыть</button><button class="btn" type="button" id="keyCopy">Скопировать</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+// ── Настройка. Если сайт открыт на <имя>.github.io/<репозиторий>/, всё определяется само.
+// dropboxAppKey — «App key» приложения Dropbox (не секрет). Пусто — аудио загрузить нельзя, только ссылкой.
+const CFG = { owner: '', repo: '', branch: 'main', dropboxAppKey: '' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TK = 'noty.token';
+let pieces = [], token = '', canWrite = false, editing = null;
+
+function repo() {
+  if (CFG.owner && CFG.repo) return CFG;
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if (!m) return null;
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  return { owner: m[1], repo: seg && !seg.includes('.') ? seg : m[1] + '.github.io', branch: CFG.branch };
+}
+const R = repo();
+try { token = localStorage.getItem(TK) || ''; } catch (e) {}
+
+// ── Хранилище аудио (Dropbox). Ключ доступа живёт только в браузере автора.
+const DK = 'noty.store';
+let store = null; // { r: refresh token, a: access token, e: истекает (мс) }
+try { store = JSON.parse(localStorage.getItem(DK) || 'null'); } catch (e) {}
+const saveStore = () => { try { store ? localStorage.setItem(DK, JSON.stringify(store)) : localStorage.removeItem(DK); } catch (e) {} };
+const selfUrl = () => location.origin + location.pathname;
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+async function storeConnect() {
+  const v = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  try { sessionStorage.setItem('noty.pkce', v); } catch (e) {}
+  const ch = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+  location.href = 'https://www.dropbox.com/oauth2/authorize?' + new URLSearchParams({
+    client_id: CFG.dropboxAppKey, response_type: 'code', code_challenge: ch, code_challenge_method: 'S256',
+    token_access_type: 'offline', redirect_uri: selfUrl() });
+}
+async function tokenCall(params) {
+  const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: new URLSearchParams({ client_id: CFG.dropboxAppKey, ...params }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.error || 'хранилище не ответило');
+  return j;
+}
+async function storeFinishConnect() {
+  const qs = new URLSearchParams(location.search), code = qs.get('code');
+  if (!code && !qs.get('error')) return;
+  history.replaceState(null, '', selfUrl() + location.hash);
+  if (!code) { toast('Подключение хранилища отменено'); return; }
+  let v = ''; try { v = sessionStorage.getItem('noty.pkce') || ''; sessionStorage.removeItem('noty.pkce'); } catch (e) {}
+  try {
+    const j = await tokenCall({ code, grant_type: 'authorization_code', code_verifier: v, redirect_uri: selfUrl() });
+    store = { r: j.refresh_token, a: j.access_token, e: Date.now() + j.expires_in * 1000 }; saveStore();
+    toast('Хранилище для аудио подключено');
+  } catch (e) { toast('Не удалось подключить хранилище: ' + e.message); }
+}
+async function storeToken() {
+  if (!store?.r) throw new Error('хранилище для аудио не подключено');
+  if (store.a && store.e > Date.now() + 120000) return store.a;
+  const j = await tokenCall({ grant_type: 'refresh_token', refresh_token: store.r });
+  store.a = j.access_token; store.e = Date.now() + j.expires_in * 1000; saveStore();
+  return store.a;
+}
+const asciiJson = o => JSON.stringify(o).replace(/[\u007f-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+async function sx(kind, path, arg, body) {
+  for (let i = 0; ; i++) {
+    try {
+      const h = { Authorization: 'Bearer ' + await storeToken() };
+      let opt;
+      if (kind === 'content') opt = { headers: { ...h, 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': asciiJson(arg) }, body };
+      else opt = { headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify(arg) };
+      const r = await fetch(`https://${kind === 'content' ? 'content' : 'api'}.dropboxapi.com/2/${path}`, { method: 'POST', ...opt });
+      const t = await r.text();
+      if (r.ok) return t ? JSON.parse(t) : null;
+      let j = {}; try { j = JSON.parse(t); } catch (e) {}
+      const er = new Error(j.error_summary || t.slice(0, 160) || r.statusText); er.status = r.status; er.body = j;
+      if (r.status === 401) { store.a = ''; }
+      if (r.status === 409 || r.status === 400 || i >= 3) throw er;
+    } catch (e) { if (e.status === 409 || e.status === 400 || i >= 3) throw e; }
+    await new Promise(ok => setTimeout(ok, 1500 * (i + 1)));
+  }
+}
+async function storeUpload(file, path, onProg) {
+  const CH = 8 * 1024 * 1024;
+  let off = Math.min(CH, file.size);
+  const { session_id } = await sx('content', 'files/upload_session/start', { close: false }, file.slice(0, off));
+  onProg(off / file.size);
+  while (off < file.size) {
+    const end = Math.min(off + CH, file.size);
+    await sx('content', 'files/upload_session/append_v2', { cursor: { session_id, offset: off }, close: false }, file.slice(off, end));
+    off = end; onProg(off / file.size);
+  }
+  const meta = await sx('content', 'files/upload_session/finish', { cursor: { session_id, offset: off }, commit: { path, mode: 'add', autorename: true, mute: true } }, new Blob([]));
+  let url;
+  try { url = (await sx('api', 'sharing/create_shared_link_with_settings', { path: meta.path_lower })).url; }
+  catch (e) {
+    url = e.body?.error?.shared_link_already_exists?.metadata?.url;
+    if (!url) url = (await sx('api', 'sharing/list_shared_links', { path: meta.path_lower, direct_only: true })).links[0]?.url;
+    if (!url) throw e;
+  }
+  return { path: meta.path_lower, url: linkMode(url, 'raw') };
+}
+const storeDelete = p => sx('api', 'files/delete_v2', { path: p });
+function linkMode(u, mode) {
+  try { const x = new URL(u); if (!/(^|\.)dropbox(usercontent)?\.com$/i.test(x.hostname)) return u; x.searchParams.delete('dl'); x.searchParams.delete('raw'); x.searchParams.set(mode === 'raw' ? 'raw' : 'dl', '1'); return x.href; }
+  catch (e) { return u; }
+}
+const authorKey = () => 'noty1.' + b64text(JSON.stringify({ g: token, d: store?.r || '' }));
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 3500); }
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const fmtDate = s => { const [y,m,d] = String(s||'').split('-').map(Number); return y ? new Date(y, m-1, d).toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'}) : ''; };
+const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
+
+// Dropbox: превращаем ссылку в прямую, чтобы играла прямо на странице
+function directAudio(link) {
+  try {
+    const u = new URL(link);
+    if (!/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(decodeURIComponent(u.pathname))) return '';
+    if (/(^|\.)dropbox\.com$/i.test(u.hostname)) { u.searchParams.delete('dl'); u.searchParams.set('raw', '1'); }
+    return u.href;
+  } catch (e) { return ''; }
+}
+
+// ── GitHub API
+async function gh(path, opt = {}) {
+  const r = await fetch(`https://api.github.com/repos/${R.owner}/${R.repo}/${path}`, {
+    ...opt, headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (e) {} const er = new Error(m || r.statusText); er.status = r.status; throw er; }
+  return r.status === 204 ? null : r.json();
+}
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+const b64text = s => { let b = ''; new TextEncoder().encode(s).forEach(x => b += String.fromCharCode(x)); return btoa(b); };
+const unb64text = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const b64file = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error); r.readAsDataURL(f); });
+const putFile = (p, content, message, sha) => gh('contents/' + encPath(p), { method: 'PUT', body: JSON.stringify({ message, content, branch: R.branch, ...(sha ? { sha } : {}) }) });
+async function shaOf(p) { try { return (await gh(`contents/${encPath(p)}?ref=${R.branch}`)).sha; } catch (e) { if (e.status === 404) return null; throw e; } }
+async function delFile(p, msg) { const sha = await shaOf(p); if (sha) await gh('contents/' + encPath(p), { method: 'DELETE', body: JSON.stringify({ message: msg, sha, branch: R.branch }) }); }
+
+async function saveList(mutate, msg) {
+  for (let i = 0; ; i++) {
+    let sha = null, list = [];
+    try { const f = await gh(`contents/data/pieces.json?ref=${R.branch}`); sha = f.sha; list = JSON.parse(unb64text(f.content)); }
+    catch (e) { if (e.status !== 404) throw e; }
+    const next = mutate(Array.isArray(list) ? list : []);
+    try { await putFile('data/pieces.json', b64text(JSON.stringify(next, null, 1) + '\n'), msg, sha); return next; }
+    catch (e) { if (!(e.status === 409 || e.status === 422) || i >= 2) throw e; }
+  }
+}
+
+// ── Отображение
+function sorted() { return [...pieces].sort((a, b) => String(b.added).localeCompare(String(a.added)) || String(b.id).localeCompare(String(a.id))); }
+
+function renderList() {
+  const q = ($('q')?.value || '').trim().toLowerCase();
+  const all = sorted();
+  const items = all.filter(p => !q || (p.title + ' ' + (p.composer || '')).toLowerCase().includes(q));
+  const keep = q;
+  $('main').innerHTML = `<input class="search" id="q" type="search" placeholder="Поиск по названию или автору" aria-label="Поиск" value="${esc(keep)}">` +
+    (items.length ? `<ol class="list">${items.map((p, i) => `<li><a class="row" href="#p-${esc(p.id)}">
+      <span class="n">${all.length - all.indexOf(p)}</span>
+      <span><span class="t">${esc(p.title)}</span><span class="c">${esc([p.composer, fmtDate(p.added)].filter(Boolean).join(' · '))}</span></span>
+      <span class="tags">${p.pdf ? '<span>PDF</span>' : ''}${(p.audio || directAudio(p.link)) ? '<span>аудио</span>' : p.link ? '<span>ссылка</span>' : ''}</span></a></li>`).join('')}</ol>`
+      : `<p class="empty">${all.length ? 'Ничего не найдено.' : canWrite ? 'Пока пусто. Нажмите «Добавить ноты», чтобы загрузить первый PDF.' : 'Пока здесь нет нот.'}</p>`);
+  const qi = $('q'); qi.addEventListener('input', () => { const pos = qi.selectionStart; renderList(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); });
+  if (keep) qi.focus();
+  $('count').textContent = all.length ? `Всего: ${all.length}` : '';
+  document.title = 'Ноты';
+}
+
+let renderToken = 0;
+function renderPiece(p) {
+  const aud = p.audio || directAudio(p.link);
+  const link = safeUrl(p.link);
+  $('main').innerHTML = `<div class="detail">
+    <a class="back" href="#">← Все ноты</a>
+    <h2>${esc(p.title)}</h2>
+    <div class="c">${esc([p.composer, fmtDate(p.added)].filter(Boolean).join(' · '))}</div>
+    ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+    ${aud ? `<audio controls preload="metadata" src="${esc(aud)}"></audio>` : ''}
+    <div class="bar">
+      ${p.pdf ? `<a class="btn" href="${esc(p.pdf)}" download="${esc(p.pdfName || p.title + '.pdf')}">Скачать PDF</a>` : ''}
+      ${p.audio ? (/^https:/i.test(p.audio) ? `<a class="btn ghost" href="${esc(linkMode(p.audio, 'dl'))}">Скачать аудио</a>` : `<a class="btn ghost" href="${esc(p.audio)}" download="${esc(p.audioName || 'audio')}">Скачать аудио</a>`) : ''}
+      ${link ? `<a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">Слушать по ссылке ↗</a>` : ''}
+      ${canWrite ? `<span class="sp" style="flex:1"></span><button class="btn ghost" id="edBtn">Изменить</button><button class="btn danger" id="rmBtn">Удалить</button>` : ''}
+    </div>
+    ${p.pdf ? `<div class="sheet" id="sheet"><p class="msg">Открываю ноты…</p></div>` : ''}
+  </div>`;
+  document.title = p.title + ' — Ноты';
+  if (canWrite) { $('edBtn').onclick = () => openEdit(p); $('rmBtn').onclick = () => openDel(p); }
+  if (p.pdf) showPdf(p.pdf, ++renderToken);
+  scrollTo(0, 0);
+}
+
+async function showPdf(url, my) {
+  const box = $('sheet');
+  if (!window.pdfjsLib) { box.innerHTML = `<iframe src="${esc(url)}" title="Ноты"></iframe>`; return; }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  try {
+    const doc = await pdfjsLib.getDocument(url).promise;
+    if (my !== renderToken) return;
+    box.innerHTML = '';
+    const w = box.clientWidth - 40, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      if (my !== renderToken) return;
+      const base = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: Math.max(w, 300) / base.width * dpr });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      c.setAttribute('aria-label', 'Страница ' + i);
+      box.appendChild(c);
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+  } catch (e) {
+    if (my !== renderToken) return;
+    box.innerHTML = `<p class="msg">Не удалось показать ноты здесь. Если их только что добавили — подождите минуту и обновите страницу. Или нажмите «Скачать PDF».</p>`;
+  }
+}
+
+function route() {
+  const m = location.hash.match(/^#p-([a-z0-9]+)$/i);
+  const p = m && pieces.find(x => x.id === m[1]);
+  if (p) renderPiece(p); else { renderToken++; renderList(); }
+}
+
+async function load() {
+  try {
+    const r = await fetch('data/pieces.json?t=' + Date.now(), { cache: 'no-store' });
+    pieces = r.ok ? await r.json() : [];
+    if (!Array.isArray(pieces)) pieces = [];
+  } catch (e) { pieces = []; }
+  route();
+}
+
+// ── Автор
+async function checkToken() {
+  if (!token || !R) { canWrite = false; }
+  else {
+    try { const info = await gh(''); canWrite = !!(info.permissions && info.permissions.push); }
+    catch (e) { canWrite = false; }
+  }
+  $('addBtn').hidden = !canWrite;
+  $('authBtn').textContent = canWrite ? 'Выйти' : 'Я автор';
+  $('who').textContent = canWrite ? 'Режим автора ·' : '';
+  $('storeBtn').hidden = !canWrite || !CFG.dropboxAppKey || !!store?.r;
+  $('keyBtn').hidden = !canWrite;
+  return canWrite;
+}
+$('storeBtn').onclick = () => storeConnect();
+$('keyBtn').onclick = () => {
+  $('keyTxt').value = authorKey();
+  $('keySt').textContent = store?.r ? '' : 'Хранилище для аудио ещё не подключено: с этим ключом автор сможет добавлять только PDF и ссылки.';
+  $('dlgKey').showModal(); $('keyTxt').select();
+};
+$('keyCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('keyTxt').value); $('keySt').textContent = 'Скопировано'; }
+  catch (e) { $('keyTxt').select(); $('keySt').textContent = 'Выделите текст и скопируйте вручную (Ctrl+C)'; }
+};
+
+$('authBtn').onclick = () => {
+  if (canWrite) { try { localStorage.removeItem(TK); } catch (e) {} token = ''; store = null; saveStore(); checkToken().then(route); toast('Вы вышли из режима автора'); return; }
+  if (!R) { toast('Вход работает, когда сайт открыт на GitHub Pages'); return; }
+  $('tok').value = ''; $('authSt').textContent = ''; $('dlgAuth').showModal();
+};
+$('fAuth').addEventListener('submit', async e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault();
+  const st = $('authSt'); st.className = 'status'; st.textContent = 'Проверяю…';
+  const raw = $('tok').value.trim().replace(/\s/g, '');
+  let dRefresh = '';
+  if (raw.startsWith('noty1.')) {
+    try { const k = JSON.parse(unb64text(raw.slice(6))); token = k.g || ''; dRefresh = k.d || ''; } catch (x) { token = ''; }
+  } else token = raw;
+  if (await checkToken()) {
+    try { localStorage.setItem(TK, token); } catch (x) {}
+    if (dRefresh) { store = { r: dRefresh, a: '', e: 0 }; saveStore(); checkToken(); }
+    $('dlgAuth').close(); route(); toast('Готово: теперь можно добавлять ноты');
+  }
+  else { token = ''; st.className = 'status err'; st.textContent = 'Ключ не подошёл. Проверьте, что он скопирован целиком.'; }
+});
+
+function openEdit(p) {
+  editing = p || null;
+  $('editH').textContent = p ? 'Изменить' : 'Новые ноты';
+  $('eTitle').value = p?.title || ''; $('eComp').value = p?.composer || ''; $('eLink').value = p?.link || ''; $('eNote').value = p?.note || '';
+  $('ePdf').value = ''; $('eAud').value = '';
+  $('pdfHint').textContent = p ? 'выберите, только если хотите заменить' : 'обязательно';
+  $('editSt').textContent = ''; $('editSt').className = 'status';
+  $('editOk').disabled = false;
+  $('dlgEdit').showModal();
+}
+$('addBtn').onclick = () => openEdit(null);
+
+const extOf = n => (String(n).match(/\.([a-z0-9]{1,5})$/i) || [, 'bin'])[1].toLowerCase();
+
+$('fEdit').addEventListener('submit', async e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault();
+  const st = $('editSt'), ok = $('editOk');
+  const say = (t, err) => { st.textContent = t; st.className = 'status' + (err ? ' err' : ''); };
+  const title = $('eTitle').value.trim(), pdf = $('ePdf').files[0], aud = $('eAud').files[0];
+  const link = $('eLink').value.trim();
+  if (!title) return say('Укажите название.', true);
+  if (!editing && !pdf) return say('Выберите PDF-файл с нотами.', true);
+  if (link && !safeUrl(link)) return say('Ссылка должна начинаться с https://', true);
+  if (pdf && pdf.size > 90 * 1024 * 1024) return say(`PDF «${pdf.name}» больше 90 МБ — такой не поместится.`, true);
+  if (aud && !store?.r) return say('Хранилище для аудио не подключено. Загрузите аудио позже или вставьте ссылку.', true);
+  ok.disabled = true;
+  const id = editing ? editing.id : Date.now().toString(36);
+  const item = { ...(editing || {}), id, title, composer: $('eComp').value.trim(), link, note: $('eNote').value.trim(), added: editing?.added || today() };
+  try {
+    if (pdf) {
+      say('Загружаю PDF…');
+      const path = `files/${id}/score.pdf`;
+      await putFile(path, await b64file(pdf), `Ноты: ${title}`, editing ? await shaOf(path) : null);
+      item.pdf = path; item.pdfName = pdf.name;
+    }
+    if (aud) {
+      say('Загружаю аудио… 0%. Не закрывайте страницу.');
+      const safe = aud.name.replace(/[\\/:*?"<>|]/g, '_');
+      const up = await storeUpload(aud, `/${id}/${safe}`, f => say(`Загружаю аудио… ${Math.floor(f * 100)}%. Не закрывайте страницу.`));
+      if (editing?.audioPath && editing.audioPath !== up.path) await storeDelete(editing.audioPath).catch(() => {});
+      item.audio = up.url; item.audioName = aud.name; item.audioPath = up.path;
+    }
+    say('Сохраняю список…');
+    pieces = await saveList(list => { const i = list.findIndex(x => x.id === id); if (i >= 0) list[i] = item; else list.push(item); return list; }, (editing ? 'Изменить: ' : 'Добавить: ') + title);
+    $('dlgEdit').close();
+    toast('Сохранено. Для всех появится примерно через минуту.');
+    location.hash = 'p-' + id; route();
+  } catch (err) {
+    say('Не получилось: ' + (err.message || err) + '. Попробуйте ещё раз.', true);
+    ok.disabled = false;
+  }
+});
+
+let delTarget = null;
+function openDel(p) { delTarget = p; $('delTxt').textContent = `«${p.title}» исчезнет с сайта вместе с файлами.`; $('delSt').textContent = ''; $('delOk').disabled = false; $('dlgDel').showModal(); }
+$('dlgDel').querySelector('form').addEventListener('submit', async e => {
+  if (!e.submitter || e.submitter.value !== 'ok') return;
+  e.preventDefault();
+  const p = delTarget, st = $('delSt'); $('delOk').disabled = true; st.className = 'status'; st.textContent = 'Удаляю…';
+  try {
+    pieces = await saveList(list => list.filter(x => x.id !== p.id), 'Удалить: ' + p.title);
+    if (p.pdf) await delFile(p.pdf, 'Удалить файл: ' + p.title).catch(() => {});
+    if (p.audioPath && store?.r) await storeDelete(p.audioPath).catch(() => {});
+    $('dlgDel').close(); location.hash = ''; route(); toast('Удалено');
+  } catch (err) { st.className = 'status err'; st.textContent = 'Не получилось: ' + (err.message || err); $('delOk').disabled = false; }
+});
+
+$('home').onclick = () => { location.hash = ''; route(); };
+addEventListener('hashchange', route);
+load();
+storeFinishConnect().finally(() => checkToken().then(w => { if (w) route(); }));
+}
+</script>
+</body>
+</html>
