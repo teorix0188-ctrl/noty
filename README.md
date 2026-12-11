@@ -1,4 +1,4 @@
-# Ноты
+# Нотник
 
 Простой сайт со сборником нот. Ноты (PDF) добавляются прямо через сайт. Аудио любого размера тоже загружается через сайт и играет на странице. Остальным людям достаточно открыть ссылку: смотреть, слушать и скачивать можно без регистрации.
 
@@ -16,7 +16,7 @@
 ### 2. Приложение Dropbox (для аудио)
 1. Откройте https://www.dropbox.com/developers/apps → **Create app** → *Scoped access* → *App folder* → придумайте имя.
 2. На вкладке **Permissions** включите `files.content.write`, `files.content.read`, `sharing.write`, `sharing.read` → **Submit**.
-3. На вкладке **Settings** в поле **OAuth 2 → Redirect URIs** добавьте адрес сайта, например `https://teorix0188-ctrl.github.io/noty/`.
+3. На вкладке **Settings** в поле **OAuth 2 → Redirect URIs** добавьте адрес сайта, например `https://teorix0188-ctrl.github.io/Notnik/`.
 4. Скопируйте **App key** и вставьте в `index.html` в строку `dropboxAppKey: ''`. App key не секретный.
 5. На сайте (в режиме автора) внизу нажмите **«Подключить хранилище для аудио»** и разрешите доступ.
 
